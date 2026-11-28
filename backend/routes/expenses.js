@@ -9,6 +9,10 @@ router.use(auth);
 
 const MAX_AMOUNT = 99999999.99; // NUMERIC(10,2) limit
 
+function isValidDate(value) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+}
+
 // Validates the body for create and update. Returns { error } or { data }.
 function validateExpense(body) {
   const { amount, description, expense_date, category_id } = body;
@@ -23,11 +27,8 @@ function validateExpense(body) {
   if (description && String(description).length > 255) {
     return { error: 'Description must be 255 characters or fewer' };
   }
-  if (expense_date) {
-    const validFormat = /^\d{4}-\d{2}-\d{2}$/.test(expense_date) && !Number.isNaN(Date.parse(expense_date));
-    if (!validFormat) {
-      return { error: 'Date must be in YYYY-MM-DD format' };
-    }
+  if (expense_date && !isValidDate(expense_date)) {
+    return { error: 'Date must be in YYYY-MM-DD format' };
   }
   if (category_id !== undefined && category_id !== null && !Number.isInteger(Number(category_id))) {
     return { error: 'Invalid category' };
@@ -86,19 +87,50 @@ router.post('/', async (req, res) => {
   }
 });
 
-// GET /api/expenses
+// GET /api/expenses?from=2026-11-01&to=2026-11-30&category_id=3
 router.get('/', async (req, res) => {
+  const { from, to, category_id } = req.query;
+
+  const conditions = ['e.user_id = $1'];
+  const params = [req.userId];
+
+  if (from) {
+    if (!isValidDate(from)) return res.status(400).json({ message: 'from must be in YYYY-MM-DD format' });
+    params.push(from);
+    conditions.push(`e.expense_date >= $${params.length}`);
+  }
+  if (to) {
+    if (!isValidDate(to)) return res.status(400).json({ message: 'to must be in YYYY-MM-DD format' });
+    params.push(to);
+    conditions.push(`e.expense_date <= $${params.length}`);
+  }
+  if (from && to && from > to) {
+    return res.status(400).json({ message: 'from must not be after to' });
+  }
+  if (category_id) {
+    const catId = Number(category_id);
+    if (!Number.isInteger(catId) || catId <= 0) {
+      return res.status(400).json({ message: 'Invalid category_id' });
+    }
+    params.push(catId);
+    conditions.push(`e.category_id = $${params.length}`);
+  }
+
   try {
     const result = await pool.query(
       `SELECT e.id, e.amount, e.description, e.expense_date, e.category_id, c.name AS category_name
        FROM expenses e
        LEFT JOIN categories c ON c.id = e.category_id
-       WHERE e.user_id = $1
+       WHERE ${conditions.join(' AND ')}
        ORDER BY e.expense_date DESC, e.id DESC`,
-      [req.userId]
+      params
     );
     res.json(result.rows);
   } catch (err) {
+    // 22007 / 22008: PostgreSQL rejected a date such as 2026-02-30
+    if (err.code === '22007' || err.code === '22008') {
+      return res.status(400).json({ message: 'Invalid date' });
+    }
     console.error(err);
     res.status(500).json({ message: 'Server error' });
   }

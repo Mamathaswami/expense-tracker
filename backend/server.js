@@ -9,6 +9,7 @@ app.use(express.json());
 
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/expenses', require('./routes/expenses'));
+app.use('/api/categories', require('./routes/categories'));
 
 app.get('/api/health', async (req, res) => {
   try {
