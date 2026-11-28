@@ -1,10 +1,17 @@
-* { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, sans-serif; background: #f4f6f8; color: #1f2933; }
-.auth-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
-.card { background: #fff; padding: 24px; border-radius: 12px; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08); }
-.card h1 { margin: 0; font-size: 1.5rem; }
-label { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }
-input { padding: 10px; border: 1px solid #cbd2d9; border-radius: 8px; font-size: 1rem; }
-button { padding: 10px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-size: 1rem; cursor: pointer; }
-button:disabled { opacity: 0.6; cursor: not-allowed; }
-.error { background: #fde8e8; color: #9b1c1c; padding: 8px 10px; border-radius: 8px; margin: 0; }
+.page { max-width: 760px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.topbar h1 { margin: 0; font-size: 1.4rem; }
+.topbar div { display: flex; align-items: center; gap: 12px; }
+.panel { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08); display: flex; flex-direction: column; gap: 14px; }
+.panel h2 { margin: 0; font-size: 1.15rem; }
+.row { display: flex; gap: 12px; }
+.row > * { flex: 1; min-width: 0; }
+select { padding: 10px; border: 1px solid #cbd2d9; border-radius: 8px; font-size: 1rem; background: #fff; }
+button.secondary { background: #e4e7eb; color: #1f2933; }
+.muted { color: #616e7c; margin: 0; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e4e7eb; white-space: nowrap; }
+th.num, td.num { text-align: right; }
+.total { margin: 0; text-align: right; font-size: 1.1rem; }
+@media (max-width: 520px) { .row { flex-direction: column; } }
