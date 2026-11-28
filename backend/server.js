@@ -19,7 +19,7 @@ app.get('/api/health', async (req, res) => {
     res.status(500).json({ status: 'error', message: err.message });
   }
 });
-
+app.use('/api/summary', require('./routes/summary'));
 // Unknown route
 app.use((req, res) => {
   res.status(404).json({ message: 'Route not found' });
